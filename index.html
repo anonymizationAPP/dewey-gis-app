@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interactive supplement: GIS workforce skill demands in U.S. job postings, 2014–2025</title>
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js" charset="utf-8"></script>
+<style>
+  :root {
+    color-scheme: light;
+    --surface: #ffffff;
+    --surface-2: #f6f7f9;
+    --border: #e2e5ea;
+    --text: #191919;
+    --text-2: #5d6370;
+    --accent: #257de0;
+    --s1: #257de0; --s2: #f47230; --s3: #00b894; --s4: #f2a600;
+    --s5: #ee7fac; --s6: #008a17; --s7: #6a4ce2; --s8: #ec4647;
+    --flag: #bfc4cc;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--surface); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 15px; line-height: 1.45; }
+  header { padding: 22px 28px 14px; border-bottom: 1px solid var(--border); }
+  header h1 { margin: 0 0 6px; font-size: 21px; font-weight: 600; letter-spacing: -0.01em; }
+  header p { margin: 0; color: var(--text-2); font-size: 13.5px; max-width: 1100px; }
+  nav.tabs { display: flex; gap: 4px; padding: 0 28px; border-bottom: 1px solid var(--border); background: var(--surface-2); }
+  nav.tabs button { background: none; border: 0; border-bottom: 2px solid transparent; padding: 12px 14px;
+    font-size: 15px; color: var(--text-2); cursor: pointer; }
+  nav.tabs button:hover { color: var(--text); }
+  nav.tabs button.active { color: var(--text); border-bottom-color: var(--accent); font-weight: 600; }
+  main { padding: 18px 28px 40px; max-width: 1400px; margin: 0 auto; }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .controls { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-end; margin-bottom: 14px; }
+  .control label { display: block; font-size: 12.5px; color: var(--text-2); margin-bottom: 4px; }
+  select, button.dd-toggle { font: inherit; font-size: 14px; padding: 6px 10px; border: 1px solid var(--border);
+    border-radius: 6px; background: var(--surface); color: var(--text); min-width: 220px; }
+  .dd { position: relative; }
+  .dd-toggle { text-align: left; cursor: pointer; }
+  .dd-menu { display: none; position: absolute; z-index: 20; top: 100%; left: 0; min-width: 320px; background: var(--surface);
+    border: 1px solid var(--border); border-radius: 6px; box-shadow: 0 6px 20px rgba(0,0,0,.08); padding: 8px 10px; }
+  .dd.open .dd-menu { display: block; }
+  .dd-menu label { display: flex; gap: 8px; align-items: center; font-size: 13.5px; color: var(--text); padding: 3px 0; margin: 0; cursor: pointer; }
+  .dd-menu .sw { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+  .dd-menu .sep { border-top: 1px solid var(--border); margin: 6px 0; }
+  .dd-menu .hint { font-size: 12px; color: var(--text-2); margin-top: 6px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 1000px) { .grid { grid-template-columns: 1fr; } }
+  .card { border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px 8px; background: var(--surface); }
+  .card h3 { margin: 0 0 2px; font-size: 15px; font-weight: 600; }
+  .card .sub { margin: 0 0 6px; font-size: 12.5px; color: var(--text-2); }
+  .card .plot { width: 100%; height: 380px; }
+  .card .plot.tall { height: 480px; }
+  .seg { display: inline-flex; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+  .seg button { background: var(--surface); border: 0; border-right: 1px solid var(--border); padding: 5px 11px; font: inherit; font-size: 13px;
+    color: var(--text-2); cursor: pointer; }
+  .seg button:last-child { border-right: 0; }
+  .seg button.active { background: var(--accent); color: #fff; }
+  .card .row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 4px; }
+  details.tbl { margin-top: 4px; }
+  details.tbl summary { font-size: 12.5px; color: var(--text-2); cursor: pointer; }
+  table.data { border-collapse: collapse; width: 100%; font-size: 13px; margin-top: 8px; }
+  table.data th, table.data td { padding: 5px 8px; border-bottom: 1px solid var(--border); text-align: right; white-space: nowrap; }
+  table.data th:first-child, table.data td:first-child, table.data .txt { text-align: left; white-space: normal; }
+  table.data th { font-weight: 600; color: var(--text-2); background: var(--surface-2); position: sticky; top: 0; }
+  .scroll { max-height: 420px; overflow: auto; border: 1px solid var(--border); border-radius: 6px; }
+  .muted { color: var(--text-2); }
+  .flagged { color: var(--text-2); font-style: italic; }
+  footer { padding: 18px 28px; border-top: 1px solid var(--border); color: var(--text-2); font-size: 12.5px; }
+  #status { padding: 30px; color: var(--text-2); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Interactive supplement: GIS workforce skill demands in U.S. job postings, 2014–2025</h1>
+  <p>All values are shares of job postings (%) within the selected year, occupation or state; a posting can mention more than one item.
+     Early period = 2014–2017, late period = 2022–2025. State estimates with fewer than 100 postings in a period are flagged as unreliable (grey on the map, italic in tables).</p>
+</header>
+<nav class="tabs" id="tabs">
+  <button data-tab="education" class="active">Education</button>
+  <button data-tab="scripting">Scripting languages</button>
+  <button data-tab="software">Software</button>
+  <button data-tab="datatype">Data types</button>
+</nav>
+<main>
+  <div id="status">Loading data…</div>
+  <div id="panels"></div>
+</main>
+<footer>
+  Aggregated from LinkUp job postings (via Dewey Data) coded to 12 GIScience-related O*NET occupations. Only aggregate shares and counts are shown; no posting text is included.
+  Change is the late-period share minus the early-period share, in percentage points (pp).
+</footer>
+
+<script>
+(function () {
+  'use strict';
+
+  var DIMS = ['education', 'scripting', 'software', 'datatype'];
+  var DIM_TITLES = { education: 'Education', scripting: 'Scripting languages', software: 'Software', datatype: 'Data types' };
+  var DIM_DEFAULT = { education: 'bach_plus', scripting: 'prog_any', software: 'sw_any', datatype: 'dt_any' };
+  var OCC_COLORS = ['#257de0', '#f47230', '#00b894', '#f2a600', '#ee7fac', '#008a17', '#6a4ce2', '#ec4647'];
+  var ALL_COLOR = '#191919';
+  var PERIOD_COLORS = { pooled: '#257de0', early: '#f47230', late: '#00b894' };
+  var SEQ = [[0, '#cce3fd'], [0.5, '#519ced'], [1, '#0e3d7e']];
+  var DIV = [[0, '#0e3d7e'], [0.5, '#efefef'], [1, '#dc3c3d']];
+  var DEGREE_COLORS = ['#b6d5f8', '#84b9f3', '#519ced', '#2370cd', '#0e3d7e', '#d9dce2'];
+  var MAP_STATES = ('AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY').split(' ');
+  var FONT = { family: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif', size: 12, color: '#191919' };
+  var PLOT_CFG = { displaylogo: false, responsive: true, modeBarButtonsToRemove: ['select2d', 'lasso2d', 'autoScale2d'] };
+
+  var META, DATA = {}, PRODUCTS = null;
+  var STATE = {};        // per-dim UI state
+  var occIndex = {};     // code -> {name, n, color, dash}
+
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function el(tag, attrs, children) {
+    var e = document.createElement(tag);
+    if (attrs) Object.keys(attrs).forEach(function (k) {
+      if (k === 'class') e.className = attrs[k];
+      else if (k === 'html') e.innerHTML = attrs[k];
+      else if (k === 'text') e.textContent = attrs[k];
+      else e.setAttribute(k, attrs[k]);
+    });
+    (children || []).forEach(function (c) { if (c) e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
+    return e;
+  }
+  function fmt(v, d) { return (v === null || v === undefined || isNaN(v)) ? '–' : Number(v).toFixed(d === undefined ? 1 : d); }
+  function fmtPP(v) { return (v === null || v === undefined || isNaN(v)) ? '–' : (v > 0 ? '+' : '') + Number(v).toFixed(1); }
+  function fmtN(n) { return n === null || n === undefined ? '–' : Number(n).toLocaleString('en-US'); }
+  function indLabel(dim, key) {
+    var list = META.indicators[dim];
+    for (var i = 0; i < list.length; i++) if (list[i].key === key) return list[i].label;
+    return key;
+  }
+  function occName(code) { return code === 'ALL' ? 'All 12 occupations' : (occIndex[code] ? occIndex[code].name : code); }
+  function stateName(code) {
+    for (var i = 0; i < META.states.length; i++) if (META.states[i].code === code) return META.states[i].name;
+    return code;
+  }
+  function change(arr) {
+    if (!arr || arr[1] === null || arr[2] === null) return null;
+    return Math.round((arr[2] - arr[1]) * 100) / 100;
+  }
+
+  // ── load ──────────────────────────────────────────────────────────────────
+  function getJSON(path) {
+    return fetch(path, { cache: 'no-cache' }).then(function (r) {
+      if (!r.ok) throw new Error(path + ': HTTP ' + r.status);
+      return r.json();
+    });
+  }
+
+  Promise.all([getJSON('data/meta.json')].concat(DIMS.map(function (d) { return getJSON('data/' + d + '.json'); })))
+    .then(function (res) {
+      META = res[0];
+      DIMS.forEach(function (d, i) { DATA[d] = res[i + 1]; });
+      META.occupations.forEach(function (o, i) {
+        occIndex[o.code] = { name: o.name, n: o.n, color: OCC_COLORS[i % 8], dash: i < 8 ? 'solid' : 'dash' };
+      });
+      return getJSON('data/products.json').then(function (p) { PRODUCTS = p; }, function () { PRODUCTS = null; });
+    })
+    .then(function () {
+      $('#status').style.display = 'none';
+      build();
+    })
+    .catch(function (err) {
+      $('#status').textContent = 'Could not load data files (' + err.message + '). Serve this folder over HTTP, e.g. "python -m http.server" in app/.';
+    });
+
+  // ── build UI ─────────────────────────────────────────────────────────────
+  function build() {
+    var panels = $('#panels');
+    DIMS.forEach(function (dim) {
+      STATE[dim] = { ind: DIM_DEFAULT[dim], occs: ['ALL'], map: 'pooled', fieldOcc: 'ALL', prodOcc: 'ALL' };
+      panels.appendChild(buildPanel(dim));
+    });
+    $('#tabs').addEventListener('click', function (ev) {
+      var b = ev.target.closest('button'); if (!b) return;
+      activate(b.getAttribute('data-tab'));
+    });
+    document.addEventListener('click', function (ev) {
+      document.querySelectorAll('.dd.open').forEach(function (d) { if (!d.contains(ev.target)) d.classList.remove('open'); });
+    });
+    var initial = (location.hash || '').replace('#', '');
+    activate(DIMS.indexOf(initial) >= 0 ? initial : 'education');
+  }
+
+  function activate(dim) {
+    if (history.replaceState) history.replaceState(null, '', '#' + dim);
+    document.querySelectorAll('#tabs button').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-tab') === dim); });
+    document.querySelectorAll('.panel').forEach(function (p) { p.classList.toggle('active', p.id === 'panel-' + dim); });
+    render(dim);
+  }
+
+  function buildPanel(dim) {
+    var panel = el('div', { class: 'panel', id: 'panel-' + dim });
+
+    // controls
+    var indSel = el('select', { id: 'ind-' + dim });
+    META.indicators[dim].forEach(function (it) {
+      indSel.appendChild(el('option', { value: it.key, text: it.label }));
+    });
+    indSel.value = STATE[dim].ind;
+    indSel.addEventListener('change', function () { STATE[dim].ind = indSel.value; render(dim); });
+
+    var dd = el('div', { class: 'dd' });
+    var ddBtn = el('button', { class: 'dd-toggle', type: 'button', text: 'All 12 occupations (pooled)' });
+    ddBtn.addEventListener('click', function () { dd.classList.toggle('open'); });
+    var menu = el('div', { class: 'dd-menu' });
+    var allLab = el('label', {}, [
+      (function () { var c = el('input', { type: 'checkbox', value: 'ALL' }); c.checked = true; return c; })(),
+      el('span', { class: 'sw', style: 'background:' + ALL_COLOR }), 'All 12 occupations (pooled)'
+    ]);
+    menu.appendChild(allLab);
+    menu.appendChild(el('div', { class: 'sep' }));
+    META.occupations.forEach(function (o) {
+      var oi = occIndex[o.code];
+      var style = 'background:' + oi.color + (oi.dash === 'dash' ? ';background-image:repeating-linear-gradient(90deg,#fff 0 2px,transparent 2px 4px)' : '');
+      menu.appendChild(el('label', {}, [
+        el('input', { type: 'checkbox', value: o.code }),
+        el('span', { class: 'sw', style: style }),
+        o.name + ' (n = ' + fmtN(o.n) + ')'
+      ]));
+    });
+    menu.appendChild(el('div', { class: 'hint', text: 'Lines are coloured by occupation; the four smallest occupations reuse colours with a dashed line.' }));
+    menu.addEventListener('change', function () {
+      var checked = Array.prototype.slice.call(menu.querySelectorAll('input:checked')).map(function (c) { return c.value; });
+      if (!checked.length) { menu.querySelector('input[value="ALL"]').checked = true; checked = ['ALL']; }
+      STATE[dim].occs = checked;
+      ddBtn.textContent = checked.length === 1 ? (checked[0] === 'ALL' ? 'All 12 occupations (pooled)' : occName(checked[0])) : checked.length + ' series selected';
+      renderLine(dim);
+    });
+    dd.appendChild(ddBtn); dd.appendChild(menu);
+
+    var controls = el('div', { class: 'controls' }, [
+      el('div', { class: 'control' }, [el('label', { text: 'Indicator' }), indSel]),
+      el('div', { class: 'control' }, [el('label', { text: 'Occupations shown in the time series' }), dd])
+    ]);
+    panel.appendChild(controls);
+
+    // charts grid
+    var grid = el('div', { class: 'grid' });
+    grid.appendChild(el('div', { class: 'card' }, [
+      el('h3', { id: 'line-title-' + dim }),
+      el('p', { class: 'sub', text: 'Share of postings by year. Hover for the number of postings behind each point.' }),
+      el('div', { class: 'plot', id: 'line-' + dim }),
+      el('details', { class: 'tbl' }, [el('summary', { text: 'Show data table' }), el('div', { id: 'line-tbl-' + dim })])
+    ]));
+    grid.appendChild(el('div', { class: 'card' }, [
+      el('h3', { id: 'bar-title-' + dim }),
+      el('p', { class: 'sub', text: 'Pooled 2014–2025, early (2014–2017) and late (2022–2025). Period bars are omitted when an occupation has fewer than 100 postings in that period.' }),
+      el('div', { class: 'plot tall', id: 'bar-' + dim })
+    ]));
+    panel.appendChild(grid);
+
+    // map
+    var seg = el('div', { class: 'seg', id: 'seg-' + dim });
+    [['pooled', 'Pooled 2014–2025'], ['early', 'Early 2014–2017'], ['late', 'Late 2022–2025'], ['change', 'Change early→late (pp)']].forEach(function (m) {
+      var b = el('button', { type: 'button', 'data-mode': m[0], text: m[1] });
+      if (m[0] === STATE[dim].map) b.classList.add('active');
+      b.addEventListener('click', function () {
+        STATE[dim].map = m[0];
+        seg.querySelectorAll('button').forEach(function (x) { x.classList.toggle('active', x === b); });
+        renderMap(dim);
+      });
+      seg.appendChild(b);
+    });
+    var mapCard = el('div', { class: 'card', style: 'margin-top:20px' }, [
+      el('div', { class: 'row' }, [el('h3', { id: 'map-title-' + dim }), seg]),
+      el('p', { class: 'sub', text: 'States with fewer than 100 postings in the relevant period(s) are shown in grey. Hover for the value and sample size. Puerto Rico and Guam are in the tables but not on the map.' }),
+      el('div', { class: 'plot tall', id: 'map-' + dim }),
+      el('details', { class: 'tbl' }, [el('summary', { text: 'Show state table' }), el('div', { id: 'map-tbl-' + dim })])
+    ]);
+    panel.appendChild(mapCard);
+
+    // extras
+    if (dim === 'education') {
+      var g2 = el('div', { class: 'grid', style: 'margin-top:20px' });
+      g2.appendChild(el('div', { class: 'card' }, [
+        el('h3', { text: 'Minimum degree requirement by occupation' }),
+        el('p', { class: 'sub', text: 'Distribution of the minimum required degree, pooled 2014–2025. Postings with no stated minimum are included as "Not Mentioned".' }),
+        el('div', { class: 'plot tall', id: 'degree-education' })
+      ]));
+      var fsel = el('select', { id: 'field-occ' });
+      fsel.appendChild(el('option', { value: 'ALL', text: 'All 12 occupations' }));
+      META.occupations.forEach(function (o) { fsel.appendChild(el('option', { value: o.code, text: o.name })); });
+      fsel.addEventListener('change', function () { STATE.education.fieldOcc = fsel.value; renderFields(); });
+      g2.appendChild(el('div', { class: 'card' }, [
+        el('div', { class: 'row' }, [el('h3', { text: 'Top 25 named fields of study' }), el('div', { class: 'control' }, [fsel])]),
+        el('p', { class: 'sub', text: 'Fields named in the posting as acceptable degree fields. % is relative to all postings in the selected group; a posting can name several fields.' }),
+        el('div', { class: 'scroll', id: 'fields-tbl' })
+      ]));
+      panel.appendChild(g2);
+    }
+    if (dim === 'software') {
+      var psel = el('select', { id: 'prod-occ' });
+      psel.appendChild(el('option', { value: 'ALL', text: 'All 12 occupations' }));
+      META.occupations.forEach(function (o) { psel.appendChild(el('option', { value: o.code, text: o.name })); });
+      psel.addEventListener('change', function () { STATE.software.prodOcc = psel.value; renderProducts(); });
+      panel.appendChild(el('div', { class: 'card', style: 'margin-top:20px' }, [
+        el('div', { class: 'row' }, [el('h3', { text: 'Named software products (top 30)' }), el('div', { class: 'control' }, [psel])]),
+        el('p', { class: 'sub', text: 'Share of postings mentioning each named tool from the 12-category software vocabulary, ranked by pooled count across all 12 occupations. "ArcGIS" counts any ArcGIS mention, including ArcGIS Pro/Online/Enterprise.' }),
+        el('div', { class: 'scroll', id: 'products-tbl' })
+      ]));
+    }
+    return panel;
+  }
+
+  // ── render ───────────────────────────────────────────────────────────────
+  function render(dim) {
+    renderLine(dim);
+    renderBar(dim);
+    renderMap(dim);
+    if (dim === 'education') { renderDegree(); renderFields(); }
+    if (dim === 'software') renderProducts();
+  }
+
+  function baseLayout(extra) {
+    var l = {
+      font: FONT, paper_bgcolor: '#fff', plot_bgcolor: '#fff',
+      margin: { l: 50, r: 16, t: 10, b: 44 },
+      hoverlabel: { font: FONT, bgcolor: '#fff', bordercolor: '#e2e5ea' },
+      legend: { orientation: 'h', y: -0.18, x: 0, font: { size: 11.5 } },
+      xaxis: { showgrid: false, zeroline: false, linecolor: '#e2e5ea', tickfont: { color: '#5d6370' } },
+      yaxis: { gridcolor: '#eef0f3', zeroline: false, tickfont: { color: '#5d6370' }, title: { text: '% of postings', font: { size: 12, color: '#5d6370' } } }
+    };
+    Object.keys(extra || {}).forEach(function (k) { l[k] = extra[k]; });
+    return l;
+  }
+
+  function renderLine(dim) {
+    var st = STATE[dim], d = DATA[dim], ind = st.ind;
+    $('#line-title-' + dim).textContent = indLabel(dim, ind) + ' over time';
+    var traces = [];
+    st.occs.forEach(function (code) {
+      var blk = d.by_year[code]; if (!blk) return;
+      var y = blk.ind[ind], n = blk.n;
+      var color = code === 'ALL' ? ALL_COLOR : occIndex[code].color;
+      var dash = code === 'ALL' ? 'solid' : occIndex[code].dash;
+      traces.push({
+        type: 'scatter', mode: 'lines+markers', name: occName(code),
+        x: META.years, y: y, customdata: n,
+        line: { color: color, width: 2, dash: dash }, marker: { size: 7, color: color, line: { color: '#fff', width: 1.5 } },
+        connectgaps: false,
+        hovertemplate: '<b>%{fullData.name}</b><br>%{x}: %{y:.1f}%<br>n = %{customdata:,}<extra></extra>'
+      });
+    });
+    var layout = baseLayout({ showlegend: true, hovermode: 'x unified' });
+    layout.xaxis.dtick = 1; layout.xaxis.tickangle = 0;
+    layout.yaxis.rangemode = 'tozero';
+    Plotly.react('line-' + dim, traces, layout, PLOT_CFG);
+
+    // table
+    var tbl = el('table', { class: 'data' });
+    var hdr = el('tr', {}, [el('th', { text: 'Year' })]);
+    traces.forEach(function (t) { hdr.appendChild(el('th', { text: t.name + ' (%)' })); hdr.appendChild(el('th', { text: 'n' })); });
+    tbl.appendChild(hdr);
+    META.years.forEach(function (yr, i) {
+      var tr = el('tr', {}, [el('td', { text: String(yr) })]);
+      traces.forEach(function (t) { tr.appendChild(el('td', { text: fmt(t.y[i]) })); tr.appendChild(el('td', { class: 'muted', text: fmtN(t.customdata[i]) })); });
+      tbl.appendChild(tr);
+    });
+    var box = $('#line-tbl-' + dim); box.innerHTML = ''; box.appendChild(tbl);
+  }
+
+  function renderBar(dim) {
+    var st = STATE[dim], d = DATA[dim], ind = st.ind;
+    $('#bar-title-' + dim).textContent = indLabel(dim, ind) + ' by occupation';
+    var rows = META.occupations.map(function (o) {
+      var blk = d.by_occ[o.code];
+      return { code: o.code, name: o.name, v: blk.ind[ind], n: blk.n };
+    });
+    rows.sort(function (a, b) { return (a.v[0] || 0) - (b.v[0] || 0); });   // ascending so largest is on top
+    var all = d.by_occ.ALL;
+    rows.push({ code: 'ALL', name: '<b>All 12 occupations</b>', v: all.ind[ind], n: all.n });
+    var names = rows.map(function (r) { return r.name; });
+    function series(idx, key, label) {
+      return {
+        type: 'bar', orientation: 'h', name: label, y: names,
+        x: rows.map(function (r) { return (idx > 0 && r.n[idx] < META.min_n) ? null : r.v[idx]; }),
+        customdata: rows.map(function (r) { return r.n[idx]; }),
+        marker: { color: PERIOD_COLORS[key] },
+        hovertemplate: '<b>%{y}</b><br>' + label + ': %{x:.1f}%<br>n = %{customdata:,}<extra></extra>'
+      };
+    }
+    var traces = [series(2, 'late', 'Late 2022–2025'), series(1, 'early', 'Early 2014–2017'), series(0, 'pooled', 'Pooled 2014–2025')];
+    var layout = baseLayout({ barmode: 'group', bargap: 0.25, bargroupgap: 0.08, showlegend: true,
+      margin: { l: 210, r: 16, t: 34, b: 48 }, legend: { orientation: 'h', y: 1.0, yanchor: 'bottom', x: 0, traceorder: 'reversed', font: { size: 11.5 } } });
+    layout.xaxis = { gridcolor: '#eef0f3', zeroline: false, tickfont: { color: '#5d6370' }, title: { text: '% of postings', font: { size: 12, color: '#5d6370' } }, rangemode: 'tozero' };
+    layout.yaxis = { showgrid: false, zeroline: false, tickfont: { color: '#191919', size: 11.5 }, automargin: true };
+    Plotly.react('bar-' + dim, traces, layout, PLOT_CFG);
+  }
+
+  function renderMap(dim) {
+    var st = STATE[dim], d = DATA[dim], ind = st.ind, mode = st.map;
+    var modeLabel = { pooled: 'pooled 2014–2025', early: 'early period (2014–2017)', late: 'late period (2022–2025)', change: 'change, early → late' }[mode];
+    $('#map-title-' + dim).textContent = indLabel(dim, ind) + ' by state, ' + modeLabel;
+    var idx = { pooled: 0, early: 1, late: 2 }[mode];
+    var ok = [], okZ = [], okText = [], bad = [], badText = [], tableRows = [];
+    Object.keys(d.by_state).sort().forEach(function (s) {
+      var blk = d.by_state[s], v = blk.ind[ind], n = blk.n;
+      var val, reliable, hover;
+      if (mode === 'change') {
+        reliable = n[1] >= META.min_n && n[2] >= META.min_n;
+        val = change(v);
+        hover = '<b>' + stateName(s) + '</b><br>Change: ' + fmtPP(val) + ' pp<br>Early: ' + fmt(v[1]) + '% (n = ' + fmtN(n[1]) + ')<br>Late: ' + fmt(v[2]) + '% (n = ' + fmtN(n[2]) + ')';
+      } else {
+        reliable = n[idx] >= META.min_n;
+        val = v[idx];
+        hover = '<b>' + stateName(s) + '</b><br>' + fmt(val) + '% of postings<br>n = ' + fmtN(n[idx]);
+      }
+      if (!reliable) hover += '<br><i>Fewer than ' + META.min_n + ' postings: unreliable</i>';
+      tableRows.push({ s: s, v: v, n: n, val: val, reliable: reliable });
+      if (MAP_STATES.indexOf(s) < 0 || val === null) return;
+      if (reliable) { ok.push(s); okZ.push(val); okText.push(hover); } else { bad.push(s); badText.push(hover); }
+    });
+
+    var traces = [];
+    if (bad.length) {
+      traces.push({ type: 'choropleth', locationmode: 'USA-states', locations: bad, z: bad.map(function () { return 1; }),
+        colorscale: [[0, '#a3a9b3'], [1, '#a3a9b3']], showscale: false, text: badText, hovertemplate: '%{text}<extra></extra>',
+        marker: { line: { color: '#fff', width: 0.8 } }, name: 'n < ' + META.min_n });
+    }
+    var cbTitle = mode === 'change' ? 'pp' : '%';
+    var main = { type: 'choropleth', locationmode: 'USA-states', locations: ok, z: okZ, text: okText,
+      hovertemplate: '%{text}<extra></extra>', marker: { line: { color: '#fff', width: 0.8 } },
+      colorbar: { title: { text: cbTitle, font: { size: 12 } }, thickness: 12, len: 0.7, outlinewidth: 0, tickfont: { size: 11, color: '#5d6370' } } };
+    if (mode === 'change') {
+      var m = 0; okZ.forEach(function (z) { m = Math.max(m, Math.abs(z)); }); m = m || 1;
+      main.colorscale = DIV; main.zmin = -m; main.zmax = m; main.zmid = 0;
+    } else {
+      main.colorscale = SEQ;
+    }
+    traces.push(main);
+    var layout = {
+      font: FONT, paper_bgcolor: '#fff', margin: { l: 0, r: 0, t: 0, b: 0 },
+      hoverlabel: { font: FONT, bgcolor: '#fff', bordercolor: '#e2e5ea' },
+      geo: { scope: 'usa', showlakes: false, bgcolor: '#fff', landcolor: '#f6f7f9', subunitcolor: '#fff', showframe: false }
+    };
+    Plotly.react('map-' + dim, traces, layout, PLOT_CFG);
+
+    // table
+    var tbl = el('table', { class: 'data' });
+    tbl.appendChild(el('tr', {}, ['State', 'Pooled %', 'n', 'Early %', 'n', 'Late %', 'n', 'Change (pp)'].map(function (h) { return el('th', { text: h }); })));
+    tableRows.forEach(function (r) {
+      var flagE = r.n[1] < META.min_n, flagL = r.n[2] < META.min_n, flagP = r.n[0] < META.min_n;
+      var tr = el('tr', {}, [
+        el('td', { text: stateName(r.s) }),
+        el('td', { class: flagP ? 'flagged' : '', text: fmt(r.v[0]) }), el('td', { class: 'muted', text: fmtN(r.n[0]) }),
+        el('td', { class: flagE ? 'flagged' : '', text: fmt(r.v[1]) }), el('td', { class: 'muted', text: fmtN(r.n[1]) }),
+        el('td', { class: flagL ? 'flagged' : '', text: fmt(r.v[2]) }), el('td', { class: 'muted', text: fmtN(r.n[2]) }),
+        el('td', { class: (flagE || flagL) ? 'flagged' : '', text: fmtPP(change(r.v)) })
+      ]);
+      tbl.appendChild(tr);
+    });
+    var box = $('#map-tbl-' + dim); box.innerHTML = '';
+    box.appendChild(el('div', { class: 'scroll' }, [tbl]));
+  }
+
+  function renderDegree() {
+    var d = DATA.education, levels = META.indicators.degree_levels;
+    var rows = META.occupations.map(function (o) { return { name: o.name, blk: d.by_occ[o.code] }; });
+    rows.sort(function (a, b) { return (a.blk.ind.bach_plus[0] || 0) - (b.blk.ind.bach_plus[0] || 0); });
+    rows.push({ name: '<b>All 12 occupations</b>', blk: d.by_occ.ALL });
+    var names = rows.map(function (r) { return r.name; });
+    var traces = levels.map(function (lv, i) {
+      return {
+        type: 'bar', orientation: 'h', name: lv.label, y: names,
+        x: rows.map(function (r) { return r.blk.ind[lv.key][0]; }),
+        customdata: rows.map(function (r) { return r.blk.n[0]; }),
+        marker: { color: DEGREE_COLORS[i], line: { color: '#fff', width: 1 } },
+        hovertemplate: '<b>%{y}</b><br>' + lv.label + ': %{x:.1f}%<br>n = %{customdata:,}<extra></extra>'
+      };
+    });
+    var layout = baseLayout({ barmode: 'stack', bargap: 0.3, showlegend: true,
+      margin: { l: 210, r: 16, t: 34, b: 48 }, legend: { orientation: 'h', y: 1.0, yanchor: 'bottom', x: 0, traceorder: 'normal', font: { size: 11.5 } } });
+    layout.xaxis = { gridcolor: '#eef0f3', zeroline: false, range: [0, 100], tickfont: { color: '#5d6370' }, title: { text: '% of postings', font: { size: 12, color: '#5d6370' } } };
+    layout.yaxis = { showgrid: false, zeroline: false, tickfont: { color: '#191919', size: 11.5 }, automargin: true };
+    Plotly.react('degree-education', traces, layout, PLOT_CFG);
+  }
+
+  function renderFields() {
+    var occ = STATE.education.fieldOcc, list = DATA.education.fields[occ] || [];
+    var n = DATA.education.by_occ[occ].n[0];
+    var tbl = el('table', { class: 'data' });
+    tbl.appendChild(el('tr', {}, ['#', 'Field of study', 'Postings', '% of ' + fmtN(n) + ' postings'].map(function (h, i) { return el('th', { class: i === 1 ? 'txt' : '', text: h }); })));
+    list.forEach(function (r, i) {
+      tbl.appendChild(el('tr', {}, [el('td', { text: String(i + 1) }), el('td', { class: 'txt', text: r[0] }), el('td', { text: fmtN(r[1]) }), el('td', { text: fmt(r[2]) })]));
+    });
+    var box = $('#fields-tbl'); box.innerHTML = ''; box.appendChild(tbl);
+  }
+
+  function renderProducts() {
+    var box = $('#products-tbl'); if (!box) return;
+    box.innerHTML = '';
+    if (!PRODUCTS) { box.appendChild(el('p', { class: 'muted', style: 'padding:10px', text: 'Product-level table not available (data/products.json missing).' })); return; }
+    var occ = STATE.software.prodOcc;
+    var n = DATA.software.by_occ[occ].n;
+    var tbl = el('table', { class: 'data' });
+    var head = ['#', 'Product', 'Category', 'Pooled %', 'Early %', 'Late %', 'Change (pp)'];
+    tbl.appendChild(el('tr', {}, head.map(function (h, i) { return el('th', { class: (i === 1 || i === 2) ? 'txt' : '', text: h }); })));
+    var rows = PRODUCTS.products.map(function (p) { return { p: p, v: occ === 'ALL' ? p.pct : p.by_occ[occ] }; });
+    rows.sort(function (a, b) { return (b.v[0] || 0) - (a.v[0] || 0); });
+    rows.forEach(function (r, i) {
+      var flagE = n[1] < META.min_n, flagL = n[2] < META.min_n;
+      tbl.appendChild(el('tr', {}, [
+        el('td', { text: String(i + 1) }), el('td', { class: 'txt', text: r.p.name }), el('td', { class: 'muted txt', text: r.p.category }),
+        el('td', { text: fmt(r.v[0]) }),
+        el('td', { class: flagE ? 'flagged' : '', text: flagE ? '–' : fmt(r.v[1]) }),
+        el('td', { class: flagL ? 'flagged' : '', text: flagL ? '–' : fmt(r.v[2]) }),
+        el('td', { class: (flagE || flagL) ? 'flagged' : '', text: (flagE || flagL) ? '–' : fmtPP(change(r.v)) })
+      ]));
+    });
+    box.appendChild(tbl);
+    box.appendChild(el('p', { class: 'muted', style: 'padding:6px 8px;margin:0;font-size:12px', text: 'Denominator: ' + fmtN(n[0]) + ' postings pooled, ' + fmtN(n[1]) + ' early, ' + fmtN(n[2]) + ' late (' + occName(occ) + ').' }));
+  }
+
+  window.addEventListener('resize', function () {
+    document.querySelectorAll('.panel.active .plot').forEach(function (p) { if (p.data) Plotly.Plots.resize(p); });
+  });
+})();
+</script>
+</body>
+</html>
